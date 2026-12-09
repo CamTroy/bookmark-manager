@@ -22,11 +22,11 @@ function fetchWebsiteTitle(url: string): Promise<string> {
     .then((html) => {
       const $ = load(html);
       const title = $("title").text();
-      return title || "No title found";
+      return title || url;
     })
     .catch((error) => {
       console.error("Error fetching website title:", error);
-      return "Error fetching title";
+      return url;
     });
 }
 

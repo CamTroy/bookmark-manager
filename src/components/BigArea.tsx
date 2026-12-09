@@ -73,6 +73,32 @@ export default function BigArea({
     prevSelectedIndex.current = selectedIndex;
   }, [selectedIndex, amountScrollState]);
 
+  useEffect(() => {
+      if (selectedIndex >= (searchList.length || recentList.length)) {
+          setSelectedIndex(Math.max(-1, searchList.length - 1));
+      }
+  }, [searchList.length, recentList.length]);
+
+  useEffect(() => {
+      if (isFocused) {
+          if (selectedCategory === CategoryType.SEARCHED && searchList.length !== categoryState.list.length) {
+              setCategoryState(prev => ({
+                  ...prev,
+                  list: searchList,
+              }));
+              log('BigArea internal state synced with updated searchList props.');
+          } 
+          // If we are viewing recents, sync the state list with recentList prop
+          else if (selectedCategory === CategoryType.RECENTS && recentList.length !== categoryState.list.length) {
+              setCategoryState(prev => ({
+                  ...prev,
+                  list: recentList,
+              }));
+              log('BigArea internal state synced with updated recentList props.');
+          }
+      }
+  }, [isFocused, searchList, bookmarkList, recentList, selectedCategory]); 
+
   useKeyboard((key) => {
     if (!isFocused) return;
 
@@ -189,6 +215,10 @@ export default function BigArea({
   };
 
   const handleChangeIndex = (newIndex: number, array: any[]): void => {
+    if (!array || array.length === 0) {
+            setSelectedIndex(-1);
+            return;
+        }
     if (newIndex < 0) return;
     if (newIndex > array.length - 1) return;
 

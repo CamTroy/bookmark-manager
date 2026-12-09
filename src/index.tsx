@@ -73,9 +73,11 @@ function App() {
   });
 
   const handleDeleteBookmark = (bookmark: Bookmark) => {
+    const deletedId = bookmark.id;
+    setBookmarkList(currentList => currentList.filter(b => b.id !== deletedId));
+    
     try {
       deleteBookmark(bookmark);
-      setBookmarkList(getBookmarks());
       log(`${bookmark.name} with ${bookmark.uri} has successfully been deleted!`);
     } catch (e) {
       log(`deleting bookmark failed with error ${e}`);
